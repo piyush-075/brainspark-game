@@ -1,0 +1,801 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10102b">
+<title>BrainSpark | Play, Think & Learn</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg:#10102b;
+  --panel:#1b1b40;
+  --panel2:#242451;
+  --white:#fff;
+  --muted:#b9b9d8;
+  --purple:#9d75ff;
+  --pink:#ff69bd;
+  --cyan:#55dcff;
+  --green:#53e6aa;
+  --red:#ff6e83;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+body::before,body::after {
+  content:"";
+  position:fixed;
+  width:340px;
+  height:340px;
+  border-radius:50%;
+  filter:blur(100px);
+  opacity:.2;
+  z-index:-1;
+  pointer-events:none;
+}
+body::before { background:#963cff;top:-130px;left:-100px; }
+body::after { background:#00cfff;bottom:-150px;right:-100px; }
+
+button { font:inherit; cursor:pointer; }
+
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 7%;
+  border-bottom:1px solid #ffffff12;
+  background:#10102bcc;
+  backdrop-filter:blur(15px);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+.logo {
+  font-size:24px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+.logo span { color:var(--pink); }
+
+.header-tag {
+  font-size:12px;
+  color:var(--muted);
+}
+
+main {
+  width:min(1050px,92%);
+  margin:35px auto 60px;
+}
+
+.hero {
+  text-align:center;
+  padding:35px 10px 25px;
+  animation:appear .7s ease;
+}
+
+.hero-icon {
+  font-size:55px;
+  display:inline-block;
+  animation:bounce 2s infinite;
+}
+
+h1 {
+  font-size:clamp(36px,7vw,60px);
+  line-height:1.1;
+  font-weight:900;
+  margin:12px 0;
+  background:linear-gradient(90deg,#ff70c5,#a78bff,#57dfff);
+  background-size:200%;
+  -webkit-background-clip:text;
+  color:transparent;
+  animation:shine 5s linear infinite;
+}
+
+.hero p { color:var(--muted);font-size:15px; }
+
+@keyframes shine { to { background-position:200%; } }
+@keyframes bounce {
+  50% { transform:translateY(-12px) rotate(5deg); }
+}
+@keyframes appear {
+  from { opacity:0;transform:translateY(15px); }
+  to { opacity:1;transform:translateY(0); }
+}
+@keyframes pop {
+  0% { transform:scale(.8);opacity:0; }
+  70% { transform:scale(1.04); }
+  100% { transform:scale(1);opacity:1; }
+}
+
+.panel {
+  background:linear-gradient(145deg,#22224c,#191936);
+  border:1px solid #ffffff16;
+  border-radius:24px;
+  padding:25px;
+  box-shadow:0 20px 60px #0003;
+  margin-top:20px;
+  animation:appear .5s ease;
+}
+
+.panel h2 { font-size:22px;margin-bottom:7px; }
+.muted { color:var(--muted);font-size:13px; }
+
+.subject-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+  margin-top:22px;
+}
+
+.subject {
+  border:1px solid #ffffff18;
+  background:#ffffff08;
+  color:white;
+  border-radius:17px;
+  padding:20px 10px;
+  text-align:center;
+  transition:.25s;
+}
+.subject:hover {
+  transform:translateY(-5px);
+  background:#ffffff14;
+  border-color:var(--cyan);
+}
+.subject.selected {
+  background:#8c63ff2c;
+  border:2px solid var(--purple);
+}
+.subject .emoji { font-size:32px;display:block;margin-bottom:8px; }
+.subject strong { font-size:14px; }
+.subject small { display:block;color:var(--muted);font-size:11px;margin-top:4px; }
+
+.primary,.secondary {
+  border:0;
+  border-radius:13px;
+  padding:13px 23px;
+  font-weight:900;
+  transition:.2s;
+}
+.primary {
+  background:linear-gradient(100deg,#9a6bff,#ed65c5);
+  color:white;
+  box-shadow:0 7px 25px #a45aff44;
+}
+.secondary {
+  background:#ffffff12;
+  color:white;
+  border:1px solid #ffffff20;
+}
+.primary:hover,.secondary:hover { transform:translateY(-3px); }
+button:focus-visible { outline:3px solid var(--cyan);outline-offset:3px; }
+
+.start-row {
+  display:flex;
+  justify-content:center;
+  margin-top:25px;
+}
+
+#game,#result { display:none; }
+
+.game-top {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.stat {
+  background:#ffffff0b;
+  padding:10px 15px;
+  border-radius:12px;
+  font-size:13px;
+}
+.stat strong { color:var(--cyan); }
+
+.progress {
+  height:8px;
+  border-radius:20px;
+  background:#ffffff18;
+  overflow:hidden;
+  margin-bottom:24px;
+}
+.progress-fill {
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+  transition:width .3s;
+}
+
+.question-number {
+  color:var(--cyan);
+  font-size:13px;
+  font-weight:900;
+}
+.question {
+  font-size:clamp(20px,4vw,29px);
+  font-weight:900;
+  margin:13px 0 22px;
+  line-height:1.4;
+}
+
+.answers {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.answer {
+  text-align:left;
+  color:white;
+  padding:16px;
+  border-radius:14px;
+  border:1px solid #ffffff1c;
+  background:#ffffff09;
+  transition:.2s;
+}
+.answer:hover:not(:disabled) {
+  background:#8e6aff28;
+  border-color:var(--purple);
+  transform:translateY(-2px);
+}
+.answer.correct {
+  background:#20bf8030;
+  border:1px solid var(--green);
+}
+.answer.wrong {
+  background:#ff526c25;
+  border:1px solid var(--red);
+}
+.answer:disabled { cursor:default; }
+
+.feedback {
+  display:none;
+  padding:16px;
+  margin-top:20px;
+  border-radius:14px;
+  background:#ffffff0c;
+  animation:pop .3s ease;
+}
+.feedback strong { display:block;margin-bottom:5px; }
+.feedback p { color:var(--muted);font-size:13px;line-height:1.6; }
+
+.game-actions {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:20px;
+}
+
+.timer-wrap {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:var(--muted);
+  font-size:13px;
+}
+.timer {
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#ffffff12;
+  border:2px solid var(--cyan);
+  font-weight:900;
+  color:white;
+}
+.timer.danger { border-color:var(--red);color:var(--red); }
+
+.result-score {
+  font-size:65px;
+  font-weight:900;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+  -webkit-background-clip:text;
+  color:transparent;
+  margin:15px 0;
+}
+.result-actions {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:25px;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:25px;
+  border-top:1px solid #ffffff12;
+}
+
+#toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#33335c;
+  padding:12px 20px;
+  border-radius:30px;
+  font-size:13px;
+  display:none;
+  z-index:10;
+  box-shadow:0 8px 30px #0005;
+}
+
+.confetti {
+  position:fixed;
+  top:-20px;
+  width:9px;
+  height:13px;
+  z-index:9;
+  pointer-events:none;
+  animation:fall 2.5s linear forwards;
+}
+@keyframes fall {
+  to { transform:translateY(110vh) rotate(700deg);opacity:0; }
+}
+
+@media(max-width:650px) {
+  header { padding:15px 5%; }
+  .subject-grid { grid-template-columns:repeat(2,1fr); }
+  .panel { padding:19px; }
+  .answers { grid-template-columns:1fr; }
+  main { margin-top:20px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Brain<span>Spark</span> ⚡</div>
+  <div class="header-tag">PLAY • THINK • LEARN</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="hero-icon">🧠</div>
+  <h1>BrainSpark</h1>
+  <p>Challenge your mind. Discover new things. Become a little smarter every day!</p>
+</section>
+
+<!-- HOME -->
+<section id="home" class="panel">
+  <h2>🎯 Choose Your Challenge</h2>
+  <p class="muted">Select a subject and start your learning adventure.</p>
+
+  <div class="subject-grid" id="subjects">
+    <button class="subject selected" data-subject="Maths">
+      <span class="emoji">🔢</span>
+      <strong>Maths</strong>
+      <small>Numbers & logic</small>
+    </button>
+
+    <button class="subject" data-subject="Science">
+      <span class="emoji">🔬</span>
+      <strong>Science</strong>
+      <small>Explore the world</small>
+    </button>
+
+    <button class="subject" data-subject="English">
+      <span class="emoji">📚</span>
+      <strong>English</strong>
+      <small>Words & grammar</small>
+    </button>
+
+    <button class="subject" data-subject="Computer">
+      <span class="emoji">💻</span>
+      <strong>Computer</strong>
+      <small>Digital knowledge</small>
+    </button>
+
+    <button class="subject" data-subject="GK">
+      <span class="emoji">🌍</span>
+      <strong>General Knowledge</strong>
+      <small>Know more</small>
+    </button>
+
+    <button class="subject" data-subject="Mixed">
+      <span class="emoji">🎲</span>
+      <strong>Mixed Quiz</strong>
+      <small>A little of everything</small>
+    </button>
+  </div>
+
+  <div class="start-row">
+    <button class="primary" id="startBtn">Start Playing 🚀</button>
+  </div>
+
+  <div style="text-align:center;margin-top:20px" class="muted">
+    🏆 Your best score: <strong id="bestHome">0</strong>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="panel">
+  <div class="game-top">
+    <div class="stat">📖 <strong id="subjectName">Maths</strong></div>
+    <div class="stat">⭐ Score: <strong id="score">0</strong></div>
+    <div class="stat">🔥 Streak: <strong id="streak">0</strong></div>
+  </div>
+
+  <div class="progress">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+
+  <div class="game-top">
+    <span class="question-number" id="questionNumber">QUESTION 1 / 5</span>
+    <div class="timer-wrap">
+      <span>Time left</span>
+      <div class="timer" id="timer">15</div>
+    </div>
+  </div>
+
+  <div class="question" id="questionText"></div>
+  <div class="answers" id="answers"></div>
+
+  <div class="feedback" id="feedback" aria-live="polite">
+    <strong id="feedbackTitle"></strong>
+    <p id="feedbackText"></p>
+  </div>
+
+  <div class="game-actions">
+    <span class="muted" id="questionHint">Choose the correct answer.</span>
+    <button class="primary" id="nextBtn" style="display:none">Next Question →</button>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="panel" style="text-align:center">
+  <div style="font-size:55px" id="resultEmoji">🏆</div>
+  <h2 id="resultTitle">Amazing Work!</h2>
+  <p class="muted">You completed your BrainSpark challenge.</p>
+
+  <div class="result-score" id="finalScore">0 / 500</div>
+  <p id="resultMessage" class="muted"></p>
+
+  <div class="grid" style="margin-top:25px">
+    <div class="stat">✅ Correct answers<br><strong id="correctCount">0</strong></div>
+    <div class="stat">⭐ Best score<br><strong id="bestResult">0</strong></div>
+  </div>
+
+  <div class="result-actions">
+    <button class="primary" id="againBtn">Play Again 🔁</button>
+    <button class="secondary" id="homeBtn">Choose Subject</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>⚡ BrainSpark — Learning is an adventure!</p>
+  <p style="margin-top:6px">Made for curious minds. Keep learning, keep growing.</p>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script>
+const questionBank = {
+  Maths: [
+    {q:"What is 12 × 5?",a:["50","60","65","55"],c:1,e:"12 × 5 = 60. Multiplication is repeated addition."},
+    {q:"What is half of 100?",a:["25","40","50","75"],c:2,e:"Half means dividing by 2. 100 ÷ 2 = 50."},
+    {q:"What is 15 + 27?",a:["40","42","43","41"],c:1,e:"15 + 27 = 42."},
+    {q:"How many sides does a triangle have?",a:["2","4","3","5"],c:2,e:"A triangle is a polygon with three sides."},
+    {q:"What is 9 squared?",a:["18","72","81","99"],c:2,e:"9 squared means 9 × 9 = 81."},
+    {q:"What is 100 ÷ 4?",a:["20","25","40","50"],c:1,e:"100 divided by 4 equals 25."},
+    {q:"Which number is even?",a:["13","17","22","29"],c:2,e:"22 is even because it is divisible by 2."},
+    {q:"What is the perimeter of a square with side 4 cm?",a:["8 cm","12 cm","16 cm","20 cm"],c:2,e:"Perimeter = 4 × side = 4 × 4 = 16 cm."}
+  ],
+  Science: [
+    {q:"Which planet is known as the Red Planet?",a:["Venus","Mars","Jupiter","Mercury"],c:1,e:"Mars appears reddish because of iron-rich dust on its surface."},
+    {q:"Which gas do plants absorb from the air?",a:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],c:2,e:"Plants use carbon dioxide during photosynthesis."},
+    {q:"What is the boiling point of water at sea level?",a:["50°C","100°C","150°C","200°C"],c:1,e:"Pure water boils at about 100°C at standard atmospheric pressure."},
+    {q:"Which organ pumps blood around the body?",a:["Lungs","Brain","Heart","Stomach"],c:2,e:"The heart pumps blood through the circulatory system."},
+    {q:"What is the natural source of light during daytime?",a:["Moon","Sun","Stars","Earth"],c:1,e:"The Sun is our nearest star and provides daylight."},
+    {q:"Which part of a plant absorbs water?",a:["Flower","Leaf","Root","Fruit"],c:2,e:"Roots absorb water and minerals from the soil."},
+    {q:"What force pulls objects towards Earth?",a:["Friction","Gravity","Magnetism","Electricity"],c:1,e:"Gravity attracts objects towards the Earth."},
+    {q:"Which state of matter has a fixed shape?",a:["Gas","Liquid","Solid","Vapour"],c:2,e:"A solid keeps its own shape unless a force changes it."}
+  ],
+  English: [
+    {q:"What is the plural of 'child'?",a:["Childs","Children","Childes","Childrens"],c:1,e:"The plural of child is children. It is an irregular plural."},
+    {q:"Which word is an adjective?",a:["Quickly","Beautiful","Run","Happiness"],c:1,e:"Beautiful describes a noun, so it is an adjective."},
+    {q:"Choose the correct spelling.",a:["Neccessary","Necessary","Necesary","Necessery"],c:1,e:"The correct spelling is necessary."},
+    {q:"What is the opposite of 'ancient'?",a:["Old","Historic","Modern","Past"],c:2,e:"Modern means relating to the present or recent times."},
+    {q:"Which is a pronoun?",a:["Table","She","Blue","Sing"],c:1,e:"She is a pronoun used in place of a person's name."},
+    {q:"What is the past tense of 'go'?",a:["Goed","Going","Gone","Went"],c:3,e:"Went is the simple past tense of go."},
+    {q:"Which punctuation ends a question?",a:["Full stop","Comma","Question mark","Colon"],c:2,e:"A question mark (?) is used at the end of a direct question."},
+    {q:"What is the opposite of 'brave'?",a:["Courageous","Fearful","Strong","Bold"],c:1,e:"Fearful is an opposite of brave."}
+  ],
+  Computer: [
+    {q:"What does CPU stand for?",a:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing User"],c:0,e:"CPU stands for Central Processing Unit. It executes instructions in a computer."},
+    {q:"Which device is used to type text?",a:["Monitor","Keyboard","Speaker","Printer"],c:1,e:"A keyboard is an input device used for typing."},
+    {q:"Which one is an output device?",a:["Mouse","Keyboard","Monitor","Scanner"],c:2,e:"A monitor displays information from the computer."},
+    {q:"What does WWW stand for?",a:["World Wide Web","World Web Window","Wide World Wire","Web World Work"],c:0,e:"WWW stands for World Wide Web."},
+    {q:"Which of these is an operating system?",a:["Windows","Google Chrome","PowerPoint","Keyboard"],c:0,e:"Windows is an operating system that manages computer hardware and software."},
+    {q:"What is the full form of RAM?",a:["Read Access Memory","Random Access Memory","Run All Memory","Rapid Action Machine"],c:1,e:"RAM stands for Random Access Memory. It temporarily stores data in use."},
+    {q:"Which symbol is used in an email address?",a:["#","&","@","%"],c:2,e:"The @ symbol separates the user name from the email domain."},
+    {q:"Which is a web browser?",a:["Chrome","Excel","Paint","Calculator"],c:0,e:"Google Chrome is a web browser used to access websites."}
+  ],
+  GK: [
+    {q:"What is the capital of India?",a:["Mumbai","New Delhi","Jaipur","Kolkata"],c:1,e:"New Delhi is the capital of India."},
+    {q:"How many days are there in a leap year?",a:["365","366","364","360"],c:1,e:"A leap year has 366 days, including February 29."},
+    {q:"Which is the largest ocean?",a:["Atlantic","Indian","Pacific","Arctic"],c:2,e:"The Pacific Ocean is the largest ocean on Earth."},
+    {q:"Which animal is known as the King of the Jungle?",a:["Tiger","Lion","Elephant","Bear"],c:1,e:"The lion is popularly called the King of the Jungle."},
+    {q:"How many colours are traditionally listed in a rainbow?",a:["5","6","7","8"],c:2,e:"The traditional list has seven colours."},
+    {q:"Which is the national bird of India?",a:["Parrot","Peacock","Eagle","Sparrow"],c:1,e:"The Indian peacock is India's national bird."},
+    {q:"Which festival is known as the festival of lights?",a:["Holi","Eid","Diwali","Onam"],c:2,e:"Diwali is widely known as the festival of lights."},
+    {q:"How many continents are there?",a:["5","6","7","8"],c:2,e:"There are seven continents on Earth."}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+
+let selectedSubject = "Maths";
+let questions = [];
+let current = 0;
+let score = 0;
+let streak = 0;
+let correct = 0;
+let timeLeft = 15;
+let timerId = null;
+let locked = false;
+let soundEnabled = true;
+
+function bestScore() {
+  try {
+    return Number(localStorage.getItem("brainspark-best") || 0);
+  } catch {
+    return 0;
+  }
+}
+
+function saveBest(value) {
+  try {
+    localStorage.setItem("brainspark-best", String(value));
+  } catch {}
+}
+
+function updateBest() {
+  $("bestHome").textContent = bestScore();
+  $("bestResult").textContent = bestScore();
+}
+
+function playTone(freq=500) {
+  if (!soundEnabled) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.frequency.value = freq;
+    oscillator.type = "sine";
+    gain.gain.setValueAtTime(.08,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.15);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime+.16);
+    oscillator.onended = () => ctx.close();
+  } catch {}
+}
+
+function shuffle(array) {
+  const result = [...array];
+  for (let i=result.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [result[i],result[j]] = [result[j],result[i]];
+  }
+  return result;
+}
+
+$("subjects").addEventListener("click", event => {
+  const button = event.target.closest(".subject");
+  if (!button) return;
+  selectedSubject = button.dataset.subject;
+
+  document.querySelectorAll(".subject").forEach(item => {
+    item.classList.toggle("selected",item===button);
+  });
+  playTone(550);
+});
+
+$("startBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("homeBtn").addEventListener("click", showHome);
+$("nextBtn").addEventListener("click", nextQuestion);
+
+function startGame() {
+  clearInterval(timerId);
+
+  let pool = selectedSubject === "Mixed"
+    ? Object.values(questionBank).flat()
+    : questionBank[selectedSubject];
+
+  questions = shuffle(pool).slice(0,5);
+  current = 0;
+  score = 0;
+  streak = 0;
+  correct = 0;
+
+  $("home").style.display = "none";
+  $("result").style.display = "none";
+  $("game").style.display = "block";
+  $("subjectName").textContent = selectedSubject === "Mixed"
+    ? "Mixed Quiz" : selectedSubject;
+
+  $("score").textContent = "0";
+  $("streak").textContent = "0";
+
+  showQuestion();
+  $("game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function showQuestion() {
+  clearInterval(timerId);
+  locked = false;
+  timeLeft = 15;
+
+  const q = questions[current];
+
+  $("questionNumber").textContent =
+    `QUESTION ${current+1} / ${questions.length}`;
+  $("questionText").textContent = q.q;
+  $("progress").style.width = `${current/questions.length*100}%`;
+  $("timer").textContent = timeLeft;
+  $("timer").classList.remove("danger");
+  $("feedback").style.display = "none";
+  $("nextBtn").style.display = "none";
+  $("questionHint").textContent = "Choose the correct answer.";
+
+  $("answers").innerHTML = "";
+
+  q.a.forEach((answer,index) => {
+    const button = document.createElement("button");
+    button.className = "answer";
+    button.textContent = `${String.fromCharCode(65+index)}. ${answer}`;
+    button.addEventListener("click",() => chooseAnswer(index));
+    $("answers").appendChild(button);
+  });
+
+  timerId = setInterval(() => {
+    timeLeft--;
+    $("timer").textContent = timeLeft;
+
+    if (timeLeft <= 5) $("timer").classList.add("danger");
+
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      chooseAnswer(-1);
+    }
+  },1000);
+}
+
+function chooseAnswer(index) {
+  if (locked) return;
+  locked = true;
+  clearInterval(timerId);
+
+  const q = questions[current];
+  const buttons = [...$("answers").children];
+  const isCorrect = index === q.c;
+
+  buttons.forEach((button,i) => {
+    button.disabled = true;
+    if (i === q.c) button.classList.add("correct");
+    else if (i === index) button.classList.add("wrong");
+  });
+
+  if (isCorrect) {
+    const points = 100 + timeLeft * 5;
+    score += points;
+    correct++;
+    streak++;
+    $("feedbackTitle").textContent = `🎉 Correct! +${points} points`;
+    $("feedbackTitle").style.color = "var(--green)";
+    playTone(750);
+  } else {
+    streak = 0;
+    $("feedbackTitle").textContent = index === -1
+      ? "⏰ Time's up!" : "💡 Not quite right!";
+    $("feedbackTitle").style.color = "var(--pink)";
+    playTone(260);
+  }
+
+  $("feedbackText").textContent = `Answer: ${q.a[q.c]}. ${q.e}`;
+  $("feedback").style.display = "block";
+  $("score").textContent = score;
+  $("streak").textContent = streak;
+  $("questionHint").textContent = "Nice effort! Read the explanation.";
+  $("nextBtn").textContent = current === questions.length-1
+    ? "See My Results 🏆" : "Next Question →";
+  $("nextBtn").style.display = "block";
+  $("progress").style.width =
+    `${(current+1)/questions.length*100}%`;
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(timerId);
+  $("game").style.display = "none";
+  $("result").style.display = "block";
+
+  const oldBest = bestScore();
+  if (score > oldBest) saveBest(score);
+
+  $("finalScore").textContent = `${score} / 1000`;
+  $("correctCount").textContent = `${correct} / ${questions.length}`;
+  $("resultTitle").textContent =
+    correct === 5 ? "Outstanding! 🌟" :
+    correct >= 3 ? "Great Work! 🎉" : "Keep Growing! 💪";
+
+  $("resultMessage").textContent =
+    correct === 5 ? "Perfect round! Your knowledge is sparkling!" :
+    correct >= 3 ? "You're making progress. Keep practising!" :
+    "Every question is a chance to learn something new.";
+
+  $("resultEmoji").textContent =
+    correct === 5 ? "🏆" : correct >= 3 ? "🌟" : "🚀";
+
+  updateBest();
+
+  if (score > oldBest) {
+    $("resultMessage").textContent += " New personal best!";
+  }
+
+  if (correct >= 3) makeConfetti();
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function showHome() {
+  clearInterval(timerId);
+  $("game").style.display = "none";
+  $("result").style.display = "none";
+  $("home").style.display = "block";
+  updateBest();
+  $("home").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function makeConfetti() {
+  const symbols = ["★","✦","●","◆"];
+  for (let i=0;i<45;i++) {
+    const piece = document.createElement("span");
+    piece.className = "confetti";
+    piece.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    piece.style.left = Math.random()*100+"vw";
+    piece.style.color = ["#ff69bd","#55dcff","#53e6aa","#ffe16a"][i%4];
+    piece.style.animationDelay = Math.random()*.7+"s";
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(),3500);
+  }
+}
+
+updateBest();
+</script>
+
+</body>
+</html>
